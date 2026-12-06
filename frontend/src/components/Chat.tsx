@@ -32,30 +32,26 @@ function Chat() {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  // Number of queries sent so far (user messages are the single source of truth).
+  const queryCount = messages.filter((m) => m.role === "user").length;
+
   useEffect(() => {
-    // Calculate average metrics
-    if (currentMetrics) {
-      const totalMessages = messages.filter(
-        (m) => m.role === "assistant"
-      ).length;
-      if (totalMessages > 1) {
-        setAverageMetrics((prev) => ({
-          confidenceScore:
-            (prev.confidenceScore * (totalMessages - 1) +
-              currentMetrics.confidenceScore) /
-            totalMessages,
-          latency:
-            (prev.latency * (totalMessages - 1) + currentMetrics.latency) /
-            totalMessages,
-          accuracy:
-            (prev.accuracy * (totalMessages - 1) + currentMetrics.accuracy) /
-            totalMessages,
-        }));
-      } else {
-        setAverageMetrics(currentMetrics);
-      }
-    }
-  }, [currentMetrics, messages]);
+    // Maintain a running average of metrics across all queries.
+    // Keyed only on `currentMetrics` (a fresh object per response) so it runs
+    // exactly once per answer instead of re-counting on every message change.
+    if (!currentMetrics) return;
+    const n = queryCount;
+    setAverageMetrics((prev) => {
+      if (n <= 1) return currentMetrics;
+      return {
+        confidenceScore:
+          (prev.confidenceScore * (n - 1) + currentMetrics.confidenceScore) / n,
+        latency: (prev.latency * (n - 1) + currentMetrics.latency) / n,
+        accuracy: (prev.accuracy * (n - 1) + currentMetrics.accuracy) / n,
+      };
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentMetrics]);
 
   const handleSendMessage = async (content: string) => {
     if (!content.trim() || isLoading) return;
@@ -112,10 +108,8 @@ function Chat() {
       setArch2Message((prev) => [...prev, arch2]);
       setArch3Message((prev) => [...prev, arch3]);
 
-      console.log(ourRAG);
-      console.log(arch1);
-      console.log(arch2);
-      console.log(arch3);
+      // Surface the metrics for this query so the Performance panel updates.
+      setCurrentMetrics(response.metrics);
     } catch (error: any) {
       // Add error message to all panels
       const errorMessage: ChatMessage = {
@@ -152,18 +146,28 @@ function Chat() {
     <div className="h-screen flex flex-col bg-slate-50 overflow-hidden">
       <header className="bg-gradient-to-r from-slate-900 via-blue-800 to-sky-500 text-white py-4 shadow-md shrink-0">
         <div className="max-w-full mx-auto px-4 lg:px-8 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 lg:gap-0">
-          <div className="flex flex-col gap-1">
-            <h1 className="text-xl lg:text-2xl font-bold">Memory Retrival</h1>
+          <div className="flex items-center gap-3">
+            <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/15 text-xl shadow-inner ring-1 ring-white/20">
+              🧠
+            </span>
+            <div className="flex flex-col gap-0.5">
+              <h1 className="text-xl lg:text-2xl font-bold leading-tight">
+                Memory-Aware RAG
+              </h1>
+              <p className="text-xs lg:text-sm text-white/70 leading-tight">
+                Comparing four retrieval architectures side by side
+              </p>
+            </div>
           </div>
           <div className="flex gap-2 lg:gap-3 items-center w-full lg:w-auto justify-end">
             <button
-              className="px-3 lg:px-4 py-1.5 lg:py-2 bg-white/20 text-white border border-white/30 rounded-md text-xs lg:text-sm font-medium transition-all hover:bg-white/30 hover:-translate-y-0.5"
+              className="px-3 lg:px-4 py-1.5 lg:py-2 bg-white/15 text-white border border-white/25 rounded-lg text-xs lg:text-sm font-medium transition-all hover:bg-white/30 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
               onClick={handleClearChat}
             >
               Clear Chat
             </button>
             <button
-              className="px-3 lg:px-4 py-1.5 lg:py-2 bg-white/20 text-white border border-white/30 rounded-md text-xs lg:text-sm font-medium transition-all hover:bg-white/30 hover:-translate-y-0.5"
+              className="px-3 lg:px-4 py-1.5 lg:py-2 bg-white/15 text-white border border-white/25 rounded-lg text-xs lg:text-sm font-medium transition-all hover:bg-white/30 hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
               onClick={() => navigate("/")}
             >
               Home
@@ -192,9 +196,7 @@ function Chat() {
           <MetricsPanel
             currentMetrics={currentMetrics}
             averageMetrics={averageMetrics}
-            totalMessages={
-              messages.filter((m) => m.role === "assistant").length
-            }
+            totalMessages={queryCount}
           />
         </div>
       </div>

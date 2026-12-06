@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 function Home() {
@@ -7,6 +7,28 @@ function Home() {
   const [cursor, setCursor] = useState({ x: 0, y: 0 });
   const [hoveredAlgo, setHoveredAlgo] = useState<string | null>(null);
   const [hoveredFlow, setHoveredFlow] = useState<string | null>(null);
+
+  // Reveal sections as they scroll into view.
+  useEffect(() => {
+    const els = document.querySelectorAll<HTMLElement>('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      els.forEach((el) => el.classList.add('is-visible'));
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    els.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   const handleContainerMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     const el = containerRef.current;
@@ -201,7 +223,7 @@ function Home() {
         <main className="max-w-7xl w-full mx-auto px-4 md:px-8 py-8 md:py-12 space-y-16">
           
           {/* Section 1: What is RAG */}
-          <section className="relative overflow-hidden bg-white/10 backdrop-blur-xl rounded-3xl p-8 md:p-12 shadow-2xl border border-white/20">
+          <section className="reveal relative overflow-hidden bg-white/10 backdrop-blur-xl rounded-3xl p-8 md:p-12 shadow-2xl border border-white/20">
             <h2 className="text-3xl md:text-4xl font-bold mb-6 text-center">What is RAG?</h2>
             <div className="space-y-6 text-base md:text-lg leading-relaxed">
               <p>
@@ -223,7 +245,7 @@ function Home() {
           {/* Section 2 & 3: Architecture + Flow */}
           
           {/* Section 2: Our Architecture */}
-          <section className="relative overflow-hidden bg-white/10 backdrop-blur-xl rounded-3xl p-8 md:p-12 shadow-2xl border border-white/20">
+          <section className="reveal relative overflow-hidden bg-white/10 backdrop-blur-xl rounded-3xl p-8 md:p-12 shadow-2xl border border-white/20">
             <h2 className="text-2xl md:text-3xl font-bold mb-8 text-center">Our Architecture</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {algorithms.map((algo) => (
@@ -251,7 +273,7 @@ function Home() {
           </section>
 
           {/* Section 3: System Flow */}
-          <section className="relative overflow-hidden bg-white/10 backdrop-blur-xl rounded-3xl p-8 md:p-12 shadow-2xl border border-white/20">
+          <section className="reveal relative overflow-hidden bg-white/10 backdrop-blur-xl rounded-3xl p-8 md:p-12 shadow-2xl border border-white/20">
             <h2 className="text-2xl md:text-3xl font-bold mb-12 text-center">System Flow</h2>
             <div className="relative max-w-4xl mx-auto">
               {/* Vertical Line */}
@@ -291,7 +313,7 @@ function Home() {
           </section>
 
           {/* Key Features */}
-          <section className="relative overflow-hidden bg-white/10 backdrop-blur-xl rounded-3xl p-8 md:p-12 shadow-2xl border border-white/20">
+          <section className="reveal relative overflow-hidden bg-white/10 backdrop-blur-xl rounded-3xl p-8 md:p-12 shadow-2xl border border-white/20">
             <h2 className="text-3xl md:text-4xl font-bold mb-8 text-center">Key Innovations</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <div className="bg-white/15 backdrop-blur-md p-6 rounded-xl border border-white/30 hover:bg-white/25 transition-all">
