@@ -32,7 +32,7 @@
 
   /* Accent-colored text selection */
   ::selection {
-    background-color: rgba(56, 189, 248, 0.3);
+    background-color: rgba(2, 126, 179, 0.3);
     color: inherit;
   }
 }
@@ -41,7 +41,7 @@
   /* Reusable slim, themeable scrollbar */
   .scrollbar-slim {
     scrollbar-width: thin;
-    scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+    scrollbar-color: rgba(146, 190, 251, 0.35) transparent;
   }
   .scrollbar-slim::-webkit-scrollbar {
     width: 8px;
@@ -51,13 +51,13 @@
     background: transparent;
   }
   .scrollbar-slim::-webkit-scrollbar-thumb {
-    background-color: rgba(100, 116, 139, 0.35);
+    background-color: rgba(35, 105, 202, 0.35);
     border-radius: 9999px;
     border: 2px solid transparent;
     background-clip: content-box;
   }
   .scrollbar-slim::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(100, 116, 139, 0.6);
+    background-color: rgba(68, 146, 255, 0.6);
   }
 
   /* Reveal-on-scroll helpers (toggled from JS) */
