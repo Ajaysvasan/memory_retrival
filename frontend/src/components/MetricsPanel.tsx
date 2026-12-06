@@ -43,11 +43,11 @@ function MetricsPanel({ currentMetrics, averageMetrics, totalMessages }: Metrics
       </div>
 
       {/* Scrollable Content */}
-      <div className="flex-1 overflow-y-auto p-6">
+      <div className="flex-1 overflow-y-auto p-6 scrollbar-slim">
         {currentMetrics ? (
           <>
             <div className="mb-8">
-              <h3 className="m-0 mb-4 text-sm font-semibold text-gray-700 uppercase tracking-wide text-xs">
+              <h3 className="m-0 mb-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
                 Current Query
               </h3>
 
@@ -114,7 +114,7 @@ function MetricsPanel({ currentMetrics, averageMetrics, totalMessages }: Metrics
 
             {totalMessages > 0 && (
               <div className="mb-8">
-                <h3 className="m-0 mb-4 text-sm font-semibold text-gray-700 uppercase tracking-wide text-xs">
+                <h3 className="m-0 mb-4 text-xs font-semibold text-gray-500 uppercase tracking-wider">
                   Average Performance
                 </h3>
 
