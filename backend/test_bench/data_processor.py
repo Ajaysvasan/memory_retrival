@@ -11,7 +11,7 @@ from bench_core.document import Document
 
 
 class DataProcessor:
-    """Processes Wikipedia scraped PDFs into Document objects"""
+    """Processes Wikipedia scraped PDFs into Document objects so that we can process the data"""
 
     def __init__(self, data_dir: Path):
         self.data_dir = Path(data_dir)
