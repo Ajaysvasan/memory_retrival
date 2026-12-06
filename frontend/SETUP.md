@@ -1,4 +1,4 @@
-# Frontend Setup Instructions
+# Frontend Setup Instructions for frontend
 
 ## Prerequisites
 - Node.js and npm installed
